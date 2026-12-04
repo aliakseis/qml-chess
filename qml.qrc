@@ -1,3 +1,7 @@
-<RCC><qresource prefix="/">
-<file>main.qml</file><file>Button.qml</file><file>controller.js</file><file>GameCanvas.qml</file><file>GameSquare.qml</file><file>GamePiece.qml</file>
-</qresource></RCC>
+<RCC>
+  <qresource prefix="/">
+    <file>main.qml</file>
+    <file>Button.qml</file>
+    <file>controller.js</file>
+  </qresource>
+</RCC>
