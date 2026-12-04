@@ -18,7 +18,24 @@ Controls.ApplicationWindow {
     property int selected: -1
     property string engineText: "Built-in beginner engine"
     property bool engineGame: false
-    function refresh() { available=Chess.moves(); targets=selected>=0?available.filter(function(m){return m.f===selected}).map(function(m){return m.t}):[]; statusText=Chess.status(); historyText=Chess.moveText(); }
+    property var boardPosition: []
+    property bool boardFlipped: false
+    function refresh() {
+        boardPosition = Chess.board.slice(0)
+        boardFlipped = Chess.flipped
+        available = Chess.moves()
+        targets = selected >= 0
+            ? available.filter(function(m) { return m.f === selected }).map(function(m) { return m.t })
+            : []
+        statusText = Chess.status()
+        historyText = Chess.moveText()
+    }
+
+    function flipBoard() {
+        Chess.flipped = !Chess.flipped
+        boardFlipped = Chess.flipped
+    }
+
     function squareClick(sq) {
         if(Chess.result() || (engineGame && Chess.turn===-1)) return;
         if(selected>=0 && targets.indexOf(sq)>=0) {
@@ -35,7 +52,12 @@ Controls.ApplicationWindow {
             Controls.MenuItem { text: "New Game"; onTriggered: {Chess.start();win.selected=-1;win.refresh()} }
             Controls.MenuItem { text: "Undo"; onTriggered: {Chess.undo();win.selected=-1;win.refresh()} }
             Controls.MenuItem { text: "Redo"; onTriggered: {Chess.redo();win.selected=-1;win.refresh()} }
-            Controls.MenuItem { text: "Flip Board"; onTriggered: Chess.flipped=!Chess.flipped }
+            
+    Controls.MenuItem {
+        text: "Flip Board"
+        onTriggered: win.flipBoard()
+    }
+
             Controls.MenuSeparator {}
             Controls.MenuItem { text: "Export PGN"; onTriggered: savePgnDialog.open() }
             Controls.MenuItem { text: "Import PGN"; onTriggered: loadPgnDialog.open() }
@@ -73,13 +95,28 @@ Controls.ApplicationWindow {
                         Repeater {
                             model: 64
                             delegate: Rectangle {
-                                property int logical: Chess.flipped ? (63-index) : index
                                 property int sq: Math.floor(logical/8)*16+(logical%8)
                                 property bool dark: ((logical%8)+Math.floor(logical/8))%2===1
                                 width: boardSurface.width/8
                                 height: boardSurface.height/8
-                            color: win.selected===sq ? "#f6d365" : win.targets.indexOf(sq)>=0 ? (Chess.board[sq]?"#e6a56b":"#b5d77b") : dark?"#779556":"#ebecd0"
-                            Text { anchors.centerIn: parent; text: Chess.glyph[Chess.board[parent.sq]]||""; font.pixelSize: Math.min(parent.width,parent.height)*0.82; color: Chess.color(Chess.board[parent.sq])===1?"#fff":"#151515"; style: Text.Outline; styleColor: Chess.color(Chess.board[parent.sq])===1?"#222":"#eee" }
+
+    property int logical: win.boardFlipped ? (63-index) : index
+
+    color: win.selected === sq ? "#f6d365"
+       : win.targets.indexOf(sq) >= 0
+           ? (win.boardPosition[sq] ? "#e6a56b" : "#b5d77b")
+           : dark ? "#779556" : "#ebecd0"
+
+    Text {
+        anchors.centerIn: parent
+        text: Chess.glyph[win.boardPosition[parent.sq]] || ""
+        font.pixelSize: Math.min(parent.width, parent.height) * 0.82
+        color: Chess.color(win.boardPosition[parent.sq]) === 1 ? "#fff" : "#151515"
+        style: Text.Outline
+        styleColor: Chess.color(win.boardPosition[parent.sq]) === 1 ? "#222" : "#eee"
+    }
+
+
                             Text { visible: logical%8===0; text: 8-Math.floor(logical/8); anchors.left: parent.left; anchors.top: parent.top; anchors.margins: 3; font.pixelSize: 10; color: dark?"#ebecd0":"#779556" }
                             Text { visible: Math.floor(logical/8)===7; text: "abcdefgh"[logical%8]; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 3; font.pixelSize: 10; color: dark?"#ebecd0":"#779556" }
                             MouseArea { anchors.fill: parent; onClicked: win.squareClick(parent.sq) }
@@ -96,7 +133,12 @@ Controls.ApplicationWindow {
                         Button { caption: "Redo"; onClicked: { Chess.redo(); win.selected=-1; win.refresh() } }
                         Button { caption: "New"; onClicked: { Chess.start(); win.selected=-1; win.refresh() } }
                     }
-                    Button { caption: "Flip board"; onClicked: Chess.flipped=!Chess.flipped }
+
+    Button {
+        caption: "Flip board"
+        onClicked: win.flipBoard()
+    }
+
                     Controls.Label { text: win.engineText; color: "#aab3c0"; wrapMode: Text.Wrap; Layout.fillWidth: true }
                 }
             }
