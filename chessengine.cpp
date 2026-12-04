@@ -282,7 +282,8 @@ int search(const State& s, int d, int a, int b)
 }
 QString sq(int i) { return QString(QChar('a' + (i & 7))) + QString::number(8 - (i >> 4)); }
 }  // namespace
-QString ChessEngine::bestMove(const QString& fen, int depth)
+
+QString bestMove(const QString& fen, int depth)
 {
     State s = parse(fen);
     auto ms = legal(s);

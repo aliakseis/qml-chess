@@ -1,5 +1,5 @@
-#ifndef CHESSENGINE_H
-#define CHESSENGINE_H
+#pragma once
+
 #include <QString>
-class ChessEngine { public: static QString bestMove(const QString &fen, int depth=2); };
-#endif
+
+QString bestMove(const QString &fen, int depth=2);

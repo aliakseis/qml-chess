@@ -378,5 +378,5 @@ QString ApplicationContext::readTextFile(const QString &path)
 
 QString ApplicationContext::bestEngineMove(const QString &fen, int depth)
 {
-    return ChessEngine::bestMove(fen, qBound(1, depth, 4));
+    return bestMove(fen, qBound(1, depth, 4));
 }
