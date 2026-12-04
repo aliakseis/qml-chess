@@ -216,3 +216,9 @@ pip-log.txt
 .mr.developer.cfg
 
 out/
+
+.vs/
+
+GeneratedFiles/
+
+chess.qtvscr

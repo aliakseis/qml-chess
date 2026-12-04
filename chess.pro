@@ -4,7 +4,8 @@ QT += qml quick
 QT += widgets
 
 SOURCES += main.cpp \
-    applicationcontext.cpp
+    applicationcontext.cpp \
+    chessengine.cpp
 
 RESOURCES += qml.qrc
 
@@ -15,6 +16,7 @@ QML_IMPORT_PATH =
 include(deployment.pri)
 
 HEADERS += \
-    applicationcontext.h
+    applicationcontext.h \
+    chessengine.h
 
 CONFIG += c++11

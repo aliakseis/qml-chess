@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QVariantList>
+#include <QProcess>
 
 #include <vector>
 
@@ -32,6 +33,12 @@ public:
     Q_INVOKABLE bool loadGame();
     Q_INVOKABLE void startGame();
     Q_INVOKABLE void saveGame();
+    Q_INVOKABLE QString bestEngineMove(const QString &fen, int depth = 2);
+    Q_INVOKABLE bool startStockfish();
+    Q_INVOKABLE void requestEngineMove(const QString &fen, int depth = 12);
+    Q_INVOKABLE void stopEngine();
+    Q_INVOKABLE bool writeTextFile(const QString &path, const QString &text);
+    Q_INVOKABLE QString readTextFile(const QString &path);
 
     Q_PROPERTY(bool hasPrevMove READ hasPrevMove)
     bool hasPrevMove() const;
@@ -41,6 +48,8 @@ public:
     Q_INVOKABLE QVariantMap nextMove();
 
 signals:
+    void engineMove(QString uci);
+    void engineStatus(QString status);
 
 public slots:
 
@@ -61,6 +70,8 @@ private:
 
     std::vector<Move> moves;
     size_t moveIndex;
+    QProcess engine;
+    bool engineReady = false;
 };
 
 #endif // APPLICATIONCONTEXT_H

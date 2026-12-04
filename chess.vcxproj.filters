@@ -53,32 +53,17 @@
     <ClCompile Include="main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="GeneratedFiles\Debug\moc_applicationcontext.cpp">
-      <Filter>Generated Files\Debug</Filter>
-    </ClCompile>
-    <ClCompile Include="GeneratedFiles\Release\moc_applicationcontext.cpp">
-      <Filter>Generated Files\Release</Filter>
-    </ClCompile>
-    <ClCompile Include="GeneratedFiles\qrc_qml.cpp">
-      <Filter>Generated Files</Filter>
+    <ClCompile Include="chessengine.cpp">
+      <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <CustomBuild Include="applicationcontext.h">
+    <QtMoc Include="applicationcontext.h">
       <Filter>Header Files</Filter>
-    </CustomBuild>
+    </QtMoc>
   </ItemGroup>
   <ItemGroup>
     <None Include="Button.qml">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="GameCanvas.qml">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="GamePiece.qml">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="GameSquare.qml">
       <Filter>Resource Files</Filter>
     </None>
     <None Include="controller.js">
@@ -87,8 +72,13 @@
     <None Include="main.qml">
       <Filter>Resource Files</Filter>
     </None>
-    <CustomBuild Include="qml.qrc">
+    <QtRcc Include="qml.qrc">
       <Filter>Resource Files</Filter>
-    </CustomBuild>
+    </QtRcc>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="chessengine.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

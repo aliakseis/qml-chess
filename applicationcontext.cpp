@@ -1,9 +1,13 @@
 #include "applicationcontext.h"
+#include "chessengine.h"
 
 #include <QFileDialog>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QProcess>
+#include <QRegularExpression>
+#include <QUrl>
 
 namespace {
 
@@ -328,4 +332,51 @@ QVariantMap ApplicationContext::nextMove()
         return QVariantMap();
 
     return moves[moveIndex++].toVariantMap();
+}
+
+
+bool ApplicationContext::startStockfish()
+{
+    if (engine.state() != QProcess::NotRunning) return true;
+    const QString path = QFileDialog::getOpenFileName(nullptr, tr("Select Stockfish executable"), QDir::homePath(), tr("Stockfish executable (*);;All files (*)"));
+    if (path.isEmpty()) return false;
+    engine.setProgram(path);
+    engine.setProcessChannelMode(QProcess::MergedChannels);
+    engine.start();
+    if (!engine.waitForStarted(3000)) { emit engineStatus(tr("Unable to start engine.")); return false; }
+    engineReady = false;
+    connect(&engine, &QProcess::readyRead, this, [this]() {
+        const QByteArray data = engine.readAll();
+        if (data.contains("uciok")) { engineReady = true; emit engineStatus(tr("Stockfish ready")); }
+        const QString output = QString::fromUtf8(data);
+        const QRegularExpression rx("(?:^|\\n)bestmove\\s+(\\S+)");
+        auto match = rx.match(output);
+        if (match.hasMatch()) emit engineMove(match.captured(1));
+    });
+    engine.write("uci\n");
+    return true;
+}
+
+void ApplicationContext::requestEngineMove(const QString &fen, int depth)
+{
+    if (engine.state() != QProcess::Running || !engineReady) { emit engineStatus(tr("Start Stockfish first.")); return; }
+    engine.write(QString("position fen %1\n").arg(fen).toUtf8());
+    engine.write(QString("go depth %1\n").arg(qBound(1, depth, 20)).toUtf8());
+}
+
+void ApplicationContext::stopEngine()
+{
+    if (engine.state() != QProcess::NotRunning) { engine.write("quit\n"); engine.waitForFinished(1000); if(engine.state()!=QProcess::NotRunning) engine.kill(); }
+    engineReady = false;
+}
+
+
+bool ApplicationContext::writeTextFile(const QString &path, const QString &text)
+{ QUrl url(path); QString local=url.isLocalFile()?url.toLocalFile():path; QFile f(local); if(!f.open(QIODevice::WriteOnly|QIODevice::Text)) return false; f.write(text.toUtf8()); return true; }
+QString ApplicationContext::readTextFile(const QString &path)
+{ QUrl url(path); QString local=url.isLocalFile()?url.toLocalFile():path; QFile f(local); if(!f.open(QIODevice::ReadOnly|QIODevice::Text)) return QString(); return QString::fromUtf8(f.readAll()); }
+
+QString ApplicationContext::bestEngineMove(const QString &fen, int depth)
+{
+    return bestMove(fen, qBound(1, depth, 4));
 }
